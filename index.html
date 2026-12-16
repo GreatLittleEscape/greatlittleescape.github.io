@@ -1,9 +1,134 @@
-<!-- JAVASCRIPT: GAME NAVIGATION -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Great Little Escape Co.</title>
+
+<style>
+body {
+    background: #fff4d6;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    color: #17365d;
+    padding: 20px;
+}
+
+.screen {
+    display: none;
+    background: white;
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 30px;
+    border: 3px solid #e5b94e;
+    border-radius: 20px;
+}
+
+.active {
+    display: block;
+}
+
+p, li {
+    font-size: 20px;
+    line-height: 1.6;
+}
+
+li {
+    text-align: left;
+}
+
+button {
+    background: #2476bd;
+    color: white;
+    padding: 18px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>The Great Little Escape Co.</h2>
+
+<div id="cover" class="screen active">
+    <h1>🔎 The Mystery of the Missing Book</h1>
+    <p>Six clues. One missing book.</p>
+    <p>Can you solve the mystery before the library closes?</p>
+    <p>Ages 9–11 | 30–45 minutes</p>
+
+    <button onclick="showScreen('instructions')">
+        START YOUR MISSION
+    </button>
+</div>
+
+<div id="instructions" class="screen">
+    <h1>Welcome, Junior Detectives!</h1>
+
+    <ol>
+        <li>Work alone or in teams of 2–5.</li>
+        <li>Read each clue carefully.</li>
+        <li>Record your code digits.</li>
+        <li>Use hints if you get stuck.</li>
+        <li>Solve all six challenges.</li>
+        <li>Explain how you know your answer.</li>
+    </ol>
+
+    <button onclick="showScreen('cover')">
+        BACK
+    </button>
+
+    <button onclick="showScreen('casefile')">
+        LET'S INVESTIGATE
+    </button>
+</div>
+
+<div id="casefile" class="screen">
+    <h1>📁 Case File #001</h1>
+    <h2>The Missing Book</h2>
+
+    <p>The Storybook Library's most treasured book,
+    <strong>The Book of Wonders</strong>,
+    has vanished from its locked display cabinet!</p>
+
+    <p>Librarian Ms. Maple found a note beside
+    the empty case:</p>
+
+    <p><em>The book is safe, but time is running out.
+    Six clues will reveal where it rests.
+    Only the cleverest detectives will find it!</em></p>
+
+    <p>Four people were near the library before
+    the book disappeared.</p>
+
+    <button onclick="showScreen('instructions')">
+        BACK
+    </button>
+
+    <button onclick="showScreen('suspects')">
+        MEET THE SUSPECTS
+    </button>
+</div>
+
+<div id="suspects" class="screen">
+    <h1>Meet the Suspects</h1>
+    <p>Ms. Maple</p>
+    <p>Theo</p>
+    <p>Ava</p>
+    <p>Mr. Reed</p>
+
+    <p>More evidence coming soon!</p>
+
+    <button onclick="showScreen('casefile')">
+        BACK
+    </button>
+</div>
 
 <script>
-
 function showScreen(screenName) {
-
     document.querySelectorAll('.screen').forEach(
         screen => screen.classList.remove('active')
     );
@@ -13,7 +138,6 @@ function showScreen(screenName) {
 
     window.scrollTo(0, 0);
 }
-
 </script>
 
 </body>
