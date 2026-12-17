@@ -186,9 +186,10 @@ in your investigation!</p>
     <button onclick="showScreen('casefile')">
         BACK
     </button>
-    <button onclick="alert('Challenge 1 coming soon!')">
+    <button onclick="showScreen('challenge1')">
 BEGIN CHALLENGE 1
 </button>
+   
 </div>
 
 <script>
@@ -202,6 +203,119 @@ function showScreen(screenName) {
 
     window.scrollTo(0, 0);
 }
+<div id="challenge1" class="screen">
+
+    <h3>CHALLENGE 1 OF 6</h3>
+
+    <h1>🔎 Suspect Investigation</h1>
+
+    <p>Junior detectives, your first mission
+    is to examine the suspect cards.</p>
+
+    <img src="The Mystery of the Missing Book cards.png"
+    alt="Suspect cards"
+    style="width:100%;
+    height:auto;
+    border-radius:15px;">
+
+    <h2>How many suspects are there?</h2>
+
+    <input type="number"
+    id="answer1"
+    placeholder="Enter your answer"
+    style="font-size:22px;
+    padding:12px;
+    width:180px;
+    text-align:center;
+    border:2px solid #e5b94e;
+    border-radius:10px;">
+
+    <p>
+    <button onclick="checkAnswer1()">
+    CHECK MY ANSWER
+    </button>
+    </p>
+
+    <p id="feedback1" role="status"></p>
+
+    <button onclick="document.getElementById('hint1a').style.display='block'; document.getElementById('hintButton1b').disabled=false;">
+    💡 HINT 1
+    </button>
+
+    <button id="hintButton1b" disabled
+    onclick="document.getElementById('hint1b').style.display='block'">
+    💡 HINT 2
+    </button>
+
+    <p id="hint1a"
+    style="display:none;
+    background:#fff0c9;
+    padding:15px;
+    border-radius:10px;">
+    Count each suspect card carefully.
+    </p>
+
+    <p id="hint1b"
+    style="display:none;
+    background:#fff0c9;
+    padding:15px;
+    border-radius:10px;">
+    There are four different suspect profiles.
+    </p>
+
+    <h2>🔐 Your Secret Code</h2>
+
+    <div style="font-size:32px;
+    letter-spacing:12px;
+    background:#fff4d6;
+    border:2px solid #e5b94e;
+    border-radius:12px;
+    padding:20px;
+    margin:20px 0;">
+
+    <span id="digit1">?</span> ? ? ?
+
+    </div>
+
+    <button onclick="showScreen('suspects')">
+    BACK
+    </button>
+
+    <button id="nextChallenge1"
+    style="display:none;"
+    onclick="alert('Challenge 2 coming soon!')">
+    NEXT CHALLENGE
+    </button>
+
+</div>
+   function checkAnswer1() {
+
+    const answer = document.getElementById("answer1").value.trim();
+    const feedback = document.getElementById("feedback1");
+
+    if (answer === "4") {
+
+        feedback.innerHTML =
+        "🎉 Excellent detective work! You unlocked your first secret code digit!";
+
+        feedback.style.color = "green";
+
+        document.getElementById("digit1").textContent = "4";
+
+        document.getElementById("nextChallenge1").style.display = "inline-block";
+
+        document.getElementById("answer1").disabled = true;
+
+    } else {
+
+        feedback.textContent =
+        "Not quite, detective! Look carefully and try again.";
+
+        feedback.style.color = "red";
+
+    }
+
+} 
 </script>
 
 </body>
