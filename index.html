@@ -900,7 +900,7 @@ function applyLevels(){
  if(!context)return;
  master.gain.value=hidden?0:level;
  musicBus.gain.value=music&&!hidden?0.23:0;
- fxBus.gain.value=effects&&!hidden?0.62:0;
+ fxBus.gain.value=effects&&!hidden?0.88:0;
 }
 function audioReady(){
  if(!available||(!music&&!effects)||hidden)return false;
@@ -909,7 +909,14 @@ function audioReady(){
    const Audio=window.AudioContext||window.webkitAudioContext;
    context=new Audio();
    master=context.createGain();musicBus=context.createGain();fxBus=context.createGain();
-   musicBus.connect(master);fxBus.connect(master);master.connect(context.destination);
+   musicBus.connect(master);fxBus.connect(master);
+   // A soft compressor keeps layered arcade rewards controlled at high volume.
+   try{
+    const limiter=context.createDynamicsCompressor();
+    limiter.threshold.value=-12;limiter.knee.value=12;limiter.ratio.value=8;
+    limiter.attack.value=.003;limiter.release.value=.14;
+    master.connect(limiter);limiter.connect(context.destination);
+   }catch(_){master.connect(context.destination);}
    applyLevels();
   }
   if(context.state!=='running'){
@@ -919,7 +926,7 @@ function audioReady(){
   return true;
  }catch(_){return false;}
 }
-function tone(bus,when,freq,length,amp=.2,wave='sine',endFreq){
+function tone(bus,when,freq,length,amp=.2,wave='sine',endFreq,hold=0){
  if(!context||!bus||hidden)return;
  try{
   const osc=context.createOscillator(),env=context.createGain();
@@ -927,6 +934,7 @@ function tone(bus,when,freq,length,amp=.2,wave='sine',endFreq){
   if(endFreq)osc.frequency.exponentialRampToValueAtTime(endFreq,when+length);
   env.gain.setValueAtTime(.0001,when);
   env.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),when+Math.min(.012,length*.25));
+  if(hold>0)env.gain.exponentialRampToValueAtTime(Math.max(.0002,amp*.62),when+length*hold);
   env.gain.exponentialRampToValueAtTime(.0001,when+length);
   osc.connect(env);env.connect(bus);
   osc.onended=()=>{try{osc.disconnect();env.disconnect();}catch(_){}};
@@ -934,29 +942,84 @@ function tone(bus,when,freq,length,amp=.2,wave='sine',endFreq){
  }catch(_){}
 }
 const hz=n=>440*Math.pow(2,(n-69)/12);
+/* Punchy, original adventure arcade effects — layered synth, drums, and bright rewards. */
+function burst(when,length,amp,from,to,type='lowpass'){
+ if(!context||!fxBus||hidden)return;
+ try{
+  const count=Math.max(1,Math.ceil(context.sampleRate*length));
+  const buffer=context.createBuffer(1,count,context.sampleRate),samples=buffer.getChannelData(0);
+  for(let i=0;i<count;i++)samples[i]=Math.random()*2-1;
+  const node=context.createBufferSource(),filter=context.createBiquadFilter(),env=context.createGain();
+  node.buffer=buffer;filter.type=type;filter.Q.value=.75;
+  filter.frequency.setValueAtTime(from,when);filter.frequency.exponentialRampToValueAtTime(to,when+length);
+  env.gain.setValueAtTime(.0001,when);
+  env.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),when+Math.min(.018,length*.25));
+  env.gain.exponentialRampToValueAtTime(.0001,when+length);
+  node.connect(filter);filter.connect(env);env.connect(fxBus);
+  node.onended=()=>{try{node.disconnect();filter.disconnect();env.disconnect();}catch(_){}};
+  node.start(when);node.stop(when+length+.01);
+ }catch(_){}
+}
 function sound(name){
  if(!effects||hidden||!audioReady())return;
- const t=context.currentTime+.006;
- const n=(note,at,dur,amp=.16,wave='sine')=>tone(fxBus,t+at,hz(note),dur,amp,wave);
- const seq=(notes,spacing,duration,amp=.15,wave='sine')=>notes.forEach((note,i)=>n(note,i*spacing,duration,amp,wave));
+ const t=context.currentTime+.008;
+ const n=(note,at,dur,amp=.22,wave='triangle',hold=0)=>tone(fxBus,t+at,hz(note),dur,amp,wave,undefined,hold);
+ const sweep=(from,to,at,dur,amp=.22,wave='triangle')=>tone(fxBus,t+at,from,dur,amp,wave,to);
+ const noise=(at,dur,amp,from,to,type)=>burst(t+at,dur,amp,from,to,type);
+ const impact=(at=0,amp=.35)=>{sweep(155,43,at,.23,amp,'sine');noise(at,.14,amp*.5,2100,340);};
+ const synth=(note,at,dur,amp=.24,hold=.44)=>{
+  n(note,at,dur,amp,'triangle',hold);n(note,at,dur,amp*.22,'square',hold);n(note+12,at,dur*.7,amp*.16,'sine',hold);
+ };
+ const chord=(notes,at,dur,amp=.14)=>notes.forEach(note=>synth(note,at,dur,amp,.53));
  switch(name){
- case 'start':seq([60,67,72,76],.10,.35,.17,'triangle');break;
- case 'page':tone(fxBus,t,370,.09,.09,'triangle',190);break;
- case 'clue':seq([76,83,88],.075,.32,.11);break;
- case 'book':tone(fxBus,t,180,.09,.21,'triangle',85);tone(fxBus,t+.018,380,.045,.05,'triangle',160);break;
- case 'tile':tone(fxBus,t,540,.065,.13,'triangle',300);break;
- case 'dial':tone(fxBus,t,820,.038,.09,'triangle',420);break;
- case 'evidence':seq([64,69],.06,.15,.12,'triangle');break;
- case 'snap':tone(fxBus,t,310,.055,.17,'triangle',190);n(79,.035,.16,.1);break;
- case 'step':tone(fxBus,t,150,.08,.12,'triangle',78);break;
- case 'key':seq([72,79,84,88],.07,.29,.13);break;
- case 'passage':tone(fxBus,t,220,.2,.12,'triangle',90);n(67,.17,.23,.09);break;
- case 'right':seq([67,71,74,79],.085,.28,.18,'triangle');break;
- case 'wrong':seq([60,57],.12,.18,.12,'sine');break;
- case 'unlock':tone(fxBus,t,170,.16,.2,'triangle',90);seq([60,64,67,72],.12,.36,.20,'triangle');break;
+ case 'start':
+  sweep(140,680,0,.26,.17,'triangle');noise(0,.25,.18,450,3300,'bandpass');
+  impact(.25,.3);
+  [60,67,72,76].forEach((note,i)=>synth(note,.25+i*.12,.30,.25));
+  chord([48,60,64,67,72],.75,.65,.12);break;
+ case 'page':
+  sweep(190,510,0,.075,.18);noise(0,.095,.14,650,2500,'bandpass');n(72,.047,.11,.12);break;
+ case 'clue':
+  sweep(460,1400,0,.13,.18,'sine');
+  [76,81,84,88].forEach((note,i)=>synth(note,.055+i*.067,.24,.21));
+  chord([69,76,81],.31,.36,.10);break;
+ case 'book':
+  sweep(165,72,0,.14,.29,'triangle');noise(0,.10,.28,1500,420);sweep(530,250,.018,.08,.14);break;
+ case 'tile':
+  sweep(730,290,0,.085,.23);n(76,.016,.09,.14,'square');noise(0,.043,.17,4400,1900,'bandpass');break;
+ case 'dial':
+  sweep(1200,480,0,.065,.19,'square');noise(0,.043,.15,4400,2200,'bandpass');sweep(240,120,.012,.065,.13);break;
+ case 'evidence':
+  sweep(220,365,0,.095,.21);n(69,.047,.18,.23,'triangle');n(81,.105,.18,.13,'sine');break;
+ case 'snap':
+  sweep(430,170,0,.10,.27,'triangle');noise(0,.10,.24,3200,1150,'bandpass');
+  synth(72,.075,.18,.19);synth(79,.135,.25,.15);break;
+ case 'step':
+  sweep(139,58,0,.125,.24,'sine');noise(.008,.095,.16,1000,270);break;
+ case 'key':
+  sweep(350,1250,0,.16,.17,'triangle');
+  [72,79,84,88,91].forEach((note,i)=>synth(note,.025+i*.073,.27,.23));
+  impact(.36,.19);chord([60,72,76,79],.39,.43,.13);break;
+ case 'passage':
+  impact(0,.34);noise(.025,.46,.23,2700,220);sweep(130,50,0,.5,.27,'triangle');
+  [55,60,67].forEach((note,i)=>synth(note,.2+i*.12,.29,.21));chord([48,55,60,67],.6,.42,.12);break;
+ case 'right':
+  impact(0,.27);[67,71,74,79].forEach((note,i)=>synth(note,i*.105,.29,.26));
+  chord([48,55,67,71,74,79],.43,.55,.13);noise(.42,.14,.13,6900,3500,'highpass');break;
+ case 'wrong':
+  sweep(360,245,0,.15,.24,'triangle');n(55,.11,.22,.20,'triangle');n(43,.11,.21,.11,'sine');break;
+ case 'unlock':
+  sweep(260,120,0,.13,.29,'triangle');noise(0,.11,.28,4400,1000,'bandpass');
+  sweep(190,85,.15,.14,.27);noise(.15,.13,.25,3400,600,'bandpass');
+  impact(.32,.40);noise(.33,.52,.23,2500,210);
+  [60,64,67,72,79].forEach((note,i)=>synth(note,.42+i*.12,.33,.24));
+  chord([48,55,60,64,67,72],1.04,.70,.14);break;
  case 'win':
-  seq([67,72,76,79,76,79,84],.13,.4,.19,'triangle');
-  [48,55,60].forEach(note=>n(note,.78,.65,.13,'triangle'));break;
+  impact(0,.39);noise(0,.19,.22,6600,2600,'highpass');
+  [67,72,76,79,76,79,84].forEach((note,i)=>synth(note,i*.18,.32,.26));
+  [0,.36,.72,1.08].forEach((at,i)=>{n(i%2?43:48,at,.32,.20,'triangle');if(i%2===1)noise(at,.13,.16,5300,1800,'highpass');});
+  impact(1.34,.40);chord([48,55,60,64,67,72,84],1.34,.92,.14);
+  [84,88,91,96].forEach((note,i)=>n(note,1.47+i*.08,.36,.09,'sine'));break;
  default:break;
  }
 }
