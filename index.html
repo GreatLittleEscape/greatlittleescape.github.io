@@ -72,11 +72,29 @@ button {
 @media(max-width:480px){body{padding:8px}.screen{padding:14px}.numberTile{font-size:28px;min-height:70px}.numberTile span{padding:4px 8px}}
 </style>
 <style>
-#challenge4 [hidden]{display:none!important} #challenge4 button:disabled{opacity:.5;cursor:default} #cipherWheel{width:100%;max-width:430px;height:auto;display:block;margin:auto} #cipherInner{transition:transform .25s ease} #challenge4 .parchment{background:#fff0c9;border:2px solid #c59a50;border-radius:14px;padding:16px;margin:16px 0} #cipherAnswer{box-sizing:border-box;width:100%;padding:14px;font-size:20px;border:2px solid #c59a50;border-radius:10px;text-align:center} #cipherMessage{font: bold clamp(18px,4vw,28px) Georgia,serif;letter-spacing:2px;overflow-wrap:anywhere;color:#654129} #challenge4 .hint{background:#fff0c9;padding:12px;border-radius:10px} @media(max-width:480px){#challenge4{padding:14px}#challenge4 button{padding:12px;font-size:16px}} </style></head>
+#challenge4 [hidden]{display:none!important} #challenge4 button:disabled{opacity:.5;cursor:default} #cipherWheel{width:100%;max-width:430px;height:auto;display:block;margin:auto} #cipherInner{transition:transform .25s ease} #challenge4 .parchment{background:#fff0c9;border:2px solid #c59a50;border-radius:14px;padding:16px;margin:16px 0} #cipherAnswer{box-sizing:border-box;width:100%;padding:14px;font-size:20px;border:2px solid #c59a50;border-radius:10px;text-align:center} #cipherMessage{font: bold clamp(18px,4vw,28px) Georgia,serif;letter-spacing:2px;overflow-wrap:anywhere;color:#654129} #challenge4 .hint{background:#fff0c9;padding:12px;border-radius:10px} @media(max-width:480px){#challenge4{padding:14px}#challenge4 button{padding:12px;font-size:16px}} </style><style>
+#audioBar{display:flex;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap;max-width:840px;margin:0 auto 12px;padding:8px 12px;background:#fff7e6;border:1px solid #cfae72;border-radius:14px;color:#533b26;box-shadow:0 3px 8px #3e292017;font-family:system-ui,sans-serif;font-size:14px;}
+#audioBar button{margin:0;padding:8px 12px;border-radius:9px;border:1px solid #a98547;background:#fffdf7;color:#513822;font:600 14px system-ui,sans-serif;min-height:40px;box-shadow:none;cursor:pointer;}
+#audioBar button[aria-pressed=true]{background:#23666c;border-color:#23666c;color:#fff;}
+#audioBar button:focus-visible,#audioBar input:focus-visible{outline:3px solid #b16b14;outline-offset:3px;}
+#audioBar label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;}
+#audioBar input[type=range]{width:94px;min-height:32px;max-width:100%;accent-color:#23666c;padding:0;margin:0;cursor:pointer;}
+#audioHelp{width:100%;font-size:11px;color:#765c40;line-height:1.3;}
+@media(max-width:500px){#audioBar{margin:0 8px 10px;gap:6px;}#audioBar button{font-size:13px;padding:7px 9px;}}
+@media print{#audioBar{display:none!important;}}
+</style>
+</head>
 
 <body>
 
 <h2>The Great Little Escape Co.</h2>
+<section id="audioBar" aria-label="Game audio settings">
+ <button type="button" id="audioMusic" aria-pressed="false">♫ Music: Off</button>
+ <button type="button" id="audioEffects" aria-pressed="true">♪ Sounds: On</button>
+ <label for="audioVolume">Volume <input id="audioVolume" type="range" min="0" max="100" step="5" value="40" aria-label="Game audio volume"><span id="audioVolumeLabel">40%</span></label>
+ <small id="audioHelp">Music is optional. Sound starts after interacting with the game.</small>
+</section>
+
 
 <div id="cover" class="screen active">
     <img src="cover.png" alt="Game cover" style="width:100%; border-radius:15px;">
@@ -861,6 +879,185 @@ function printDetectiveCertificate(){if(!finalUnlocked)return;updateDetectiveCer
 window.addEventListener('afterprint',()=>document.body.classList.remove('printCertificate'));
 function restartWholeAdventure(){if(confirm('Start a new adventure? This will reset all your progress.'))location.reload();}
 resetFinalLock();
+</script>
+
+<script>
+/* Original Great Little Escape Co. sound design. No external audio assets. */
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id);
+let music=false,effects=true,level=.4,context,master,musicBus,fxBus,timer=null,nextBeat=0,beat=0,screen='cover',hidden=false,available=!!(window.AudioContext||window.webkitAudioContext);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function label(){
+ el('audioMusic').textContent=music?'♫ Music: On':'♫ Music: Off';
+ el('audioEffects').textContent=effects?'♪ Sounds: On':'♪ Sounds: Off';
+ el('audioMusic').setAttribute('aria-pressed',String(music));
+ el('audioEffects').setAttribute('aria-pressed',String(effects));
+ el('audioVolume').value=String(Math.round(level*100));
+ el('audioVolumeLabel').textContent=Math.round(level*100)+'%';
+}
+function applyLevels(){
+ if(!context)return;
+ master.gain.value=hidden?0:level;
+ musicBus.gain.value=music&&!hidden?0.23:0;
+ fxBus.gain.value=effects&&!hidden?0.62:0;
+}
+function audioReady(){
+ if(!available||(!music&&!effects)||hidden)return false;
+ try{
+  if(!context){
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   context=new Audio();
+   master=context.createGain();musicBus=context.createGain();fxBus=context.createGain();
+   musicBus.connect(master);fxBus.connect(master);master.connect(context.destination);
+   applyLevels();
+  }
+  if(context.state!=='running'){
+   const result=context.resume();
+   if(result&&result.catch)result.catch(()=>{});
+  }
+  return true;
+ }catch(_){return false;}
+}
+function tone(bus,when,freq,length,amp=.2,wave='sine',endFreq){
+ if(!context||!bus||hidden)return;
+ try{
+  const osc=context.createOscillator(),env=context.createGain();
+  osc.type=wave;osc.frequency.setValueAtTime(freq,when);
+  if(endFreq)osc.frequency.exponentialRampToValueAtTime(endFreq,when+length);
+  env.gain.setValueAtTime(.0001,when);
+  env.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),when+Math.min(.012,length*.25));
+  env.gain.exponentialRampToValueAtTime(.0001,when+length);
+  osc.connect(env);env.connect(bus);
+  osc.onended=()=>{try{osc.disconnect();env.disconnect();}catch(_){}};
+  osc.start(when);osc.stop(when+length+.015);
+ }catch(_){}
+}
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function sound(name){
+ if(!effects||hidden||!audioReady())return;
+ const t=context.currentTime+.006;
+ const n=(note,at,dur,amp=.16,wave='sine')=>tone(fxBus,t+at,hz(note),dur,amp,wave);
+ const seq=(notes,spacing,duration,amp=.15,wave='sine')=>notes.forEach((note,i)=>n(note,i*spacing,duration,amp,wave));
+ switch(name){
+ case 'start':seq([60,67,72,76],.10,.35,.17,'triangle');break;
+ case 'page':tone(fxBus,t,370,.09,.09,'triangle',190);break;
+ case 'clue':seq([76,83,88],.075,.32,.11);break;
+ case 'book':tone(fxBus,t,180,.09,.21,'triangle',85);tone(fxBus,t+.018,380,.045,.05,'triangle',160);break;
+ case 'tile':tone(fxBus,t,540,.065,.13,'triangle',300);break;
+ case 'dial':tone(fxBus,t,820,.038,.09,'triangle',420);break;
+ case 'evidence':seq([64,69],.06,.15,.12,'triangle');break;
+ case 'snap':tone(fxBus,t,310,.055,.17,'triangle',190);n(79,.035,.16,.1);break;
+ case 'step':tone(fxBus,t,150,.08,.12,'triangle',78);break;
+ case 'key':seq([72,79,84,88],.07,.29,.13);break;
+ case 'passage':tone(fxBus,t,220,.2,.12,'triangle',90);n(67,.17,.23,.09);break;
+ case 'right':seq([67,71,74,79],.085,.28,.18,'triangle');break;
+ case 'wrong':seq([60,57],.12,.18,.12,'sine');break;
+ case 'unlock':tone(fxBus,t,170,.16,.2,'triangle',90);seq([60,64,67,72],.12,.36,.20,'triangle');break;
+ case 'win':
+  seq([67,72,76,79,76,79,84],.13,.4,.19,'triangle');
+  [48,55,60].forEach(note=>n(note,.78,.65,.13,'triangle'));break;
+ default:break;
+ }
+}
+/* A soft, original 16-beat storybook tune. The maze uses a lower variation. */
+const melody=[64,67,71,null,69,67,62,null,64,67,72,71,69,64,62,null];
+const mazeMelody=[57,null,60,64,62,null,60,null,55,59,62,null,64,62,57,null];
+function queueMusic(){
+ if(!context||!music||hidden||context.state!=='running')return;
+ const now=context.currentTime;
+ if(nextBeat<now)nextBeat=now+.04;
+ const maze=screen==='storyMaze', notes=maze?mazeMelody:melody;
+ const pace=maze?.48:.4;
+ while(nextBeat<now+.18){
+  const i=beat%16,note=notes[i];
+  if(note!==null){tone(musicBus,nextBeat,hz(note),pace*.8,.21,'sine');tone(musicBus,nextBeat,hz(note+12),pace*.55,.046,'sine');}
+  if(i%4===0){
+   const bass=(maze?[45,43,43,45]:[48,50,48,45])[Math.floor(i/4)];
+   tone(musicBus,nextBeat,hz(bass),pace*2.7,.16,'triangle');
+  }
+  nextBeat+=pace;beat++;
+ }
+}
+function stopMusic(){if(timer!==null){clearInterval(timer);timer=null;}if(musicBus)musicBus.gain.value=0;}
+function syncMusic(){
+ if(!music||hidden){stopMusic();applyLevels();return;}
+ if(!audioReady())return;applyLevels();
+ if(timer===null){beat=0;nextBeat=context.currentTime+.04;timer=setInterval(queueMusic,75);queueMusic();}
+}
+function toggleMusic(){music=!music;label();syncMusic();}
+function toggleEffects(){effects=!effects;label();if(effects)sound('clue');applyLevels();}
+function changeLevel(event){level=clamp(Number(event.target.value)/100,0,1);label();applyLevels();}
+function unlockOnGesture(){if(music||effects){audioReady();if(music&&timer===null)syncMusic();}}
+el('audioMusic').addEventListener('click',toggleMusic);
+el('audioEffects').addEventListener('click',toggleEffects);
+el('audioVolume').addEventListener('input',changeLevel);
+document.addEventListener('pointerdown',unlockOnGesture,true);
+document.addEventListener('click',unlockOnGesture,true);
+document.addEventListener('keydown',unlockOnGesture,true);
+document.addEventListener('visibilitychange',()=>{
+ hidden=document.hidden;
+ if(hidden)stopMusic();else if(music)syncMusic();applyLevels();
+});
+window.addEventListener('pagehide',()=>{hidden=true;stopMusic();applyLevels();});
+window.addEventListener('pageshow',()=>{hidden=!!document.hidden;if(music&&!hidden)syncMusic();applyLevels();});
+label();
+if(!available){
+ ['audioMusic','audioEffects','audioVolume'].forEach(id=>el(id).disabled=true);
+ el('audioHelp').textContent='Audio is unavailable on this browser. You can still play every challenge.';
+}
+/* Wrap game actions without changing puzzle rules, progress or artwork. */
+function hook(original,before,after){
+ return function(...args){
+  let old;try{old=before?before(...args):undefined;}catch(_){}
+  const value=original.apply(this,args);
+  try{after(old,...args);}catch(_){}
+  return value;
+ };
+}
+const state=id=>el(id).textContent;
+const check=(was,now,allowed=true)=>{if(allowed&&!was)sound(now?'right':'wrong');};
+showScreen=hook(showScreen,()=>screen,(old,next)=>{
+ screen=next;
+ if(next!==old){
+  if(next==='caseSolved')sound('win');
+  else if(old==='cover'&&next==='instructions')sound('start');
+  else sound('page');
+ }
+});
+checkAnswer1=hook(checkAnswer1,()=>state('digit1')==='4',was=>check(was,state('digit1')==='4'));
+moveBook=hook(moveBook,i=>libraryBooks[i],(old,i)=>{if(old!==libraryBooks[i])sound('book');});
+checkAnswer2=hook(checkAnswer2,()=>mathSolved,was=>check(was,mathSolved,!libraryBooks.includes(-1)));
+swapNumbers=hook(swapNumbers,()=>numberTiles.join(','),old=>{if(old!==numberTiles.join(','))sound('tile');});
+checkPattern=hook(checkPattern,()=>patternSolved,was=>check(was,patternSolved));
+checkDigit3=hook(checkDigit3,()=>state('digit3')==='1',was=>check(was,state('digit3')==='1',patternSolved));
+turnCipher=hook(turnCipher,()=>cipherShift,old=>{if(old!==cipherShift)sound('dial');});
+checkCipher=hook(checkCipher,()=>cipherSolved,was=>check(was,cipherSolved));
+revealEvidence=hook(revealEvidence,()=>eOpened.size,old=>{if(old!==eOpened.size)sound('clue');});
+placeEvidence=hook(placeEvidence,()=>JSON.stringify(eGrid),old=>{if(old!==JSON.stringify(eGrid))sound('evidence');});
+checkTimeline=hook(checkTimeline,()=>eLocked,was=>check(was,eLocked));
+checkEvidence=hook(checkEvidence,()=>eSolved,was=>check(was,eSolved,eLocked));
+jPlace=hook(jPlace,()=>jPlaced.size,(old,target,i)=>{
+ if(jPlaced.size>old)sound(jPlaced.size===16?'right':'snap');
+ else if(Number.isInteger(i)&&i>=0&&i<=15&&!jPlaced.has(i)&&!jPlaced.has(target)&&target!==i)sound('wrong');
+});
+jHint=hook(jHint,null,()=>sound('clue'));
+mazeHint=hook(mazeHint,null,()=>sound('clue'));
+mazeArrive=hook(mazeArrive,()=>({steps:mazeStepCount,items:mazeCollected.size,won:mazeWon,at:mazeAt}),old=>{
+ if(mazeWon&&!old.won)sound('right');
+ else if(mazeCollected.size>old.items)sound('key');
+ else if(mazeStepCount>old.steps){
+  if((old.at===mazePortalA&&mazeAt===mazePortalB)||(old.at===mazePortalB&&mazeAt===mazePortalA))sound('passage');
+  else sound('step');
+ }
+});
+inspectFinalRoom=hook(inspectFinalRoom,()=>finalRoomFound,(was,room)=>{if(!finalUnlocked&&!was)sound(room==='repair'?'right':'wrong');});
+toggleFinalWindow=hook(toggleFinalWindow,()=>finalWindowMarks.size,old=>{if(old!==finalWindowMarks.size)sound('tile');});
+checkFinalWindows=hook(checkFinalWindows,()=>finalWindowsVerified,was=>check(was,finalWindowsVerified,finalRoomFound));
+turnFinalDial=hook(turnFinalDial,()=>finalDialValues.join(''),old=>{if(old!==finalDialValues.join(''))sound('dial');});
+checkFinalCombination=hook(checkFinalCombination,()=>finalUnlocked,was=>{if(!was&&mazeWon&&finalRoomFound&&finalWindowsVerified)sound(finalUnlocked?'unlock':'wrong');});
+showFinalHint=hook(showFinalHint,null,()=>sound('clue'));
+})();
 </script>
 
 </body></html>
