@@ -71,7 +71,8 @@ button {
 #challenge3 .hint{background:#fff0c9;padding:12px;border-radius:10px}
 @media(max-width:480px){body{padding:8px}.screen{padding:14px}.numberTile{font-size:28px;min-height:70px}.numberTile span{padding:4px 8px}}
 </style>
-</head>
+<style>
+#challenge4 [hidden]{display:none!important} #challenge4 button:disabled{opacity:.5;cursor:default} #cipherWheel{width:100%;max-width:430px;height:auto;display:block;margin:auto} #cipherInner{transition:transform .25s ease} #challenge4 .parchment{background:#fff0c9;border:2px solid #c59a50;border-radius:14px;padding:16px;margin:16px 0} #cipherAnswer{box-sizing:border-box;width:100%;padding:14px;font-size:20px;border:2px solid #c59a50;border-radius:10px;text-align:center} #cipherMessage{font: bold clamp(18px,4vw,28px) Georgia,serif;letter-spacing:2px;overflow-wrap:anywhere;color:#654129} #challenge4 .hint{background:#fff0c9;padding:12px;border-radius:10px} @media(max-width:480px){#challenge4{padding:14px}#challenge4 button{padding:12px;font-size:16px}} </style></head>
 
 <body>
 
@@ -419,7 +420,7 @@ function checkAnswer2(){
 <p id="hint3a" class="hint" hidden>Start with the smallest tile. Look for a pattern in the differences between consecutive numbers.</p><p id="hint3b" class="hint" hidden>The amounts added increase by one each time: +3, +4, +5, +6, +7.</p>
 <div id="numberQuestion" hidden><h2>Extract the secret digit</h2><p>Subtract the fourth number in your completed sequence from the sixth number. What is the tens digit of your result?</p><input id="answer3" type="number" inputmode="numeric" aria-label="Secret digit" style="width:120px;padding:12px;font-size:22px;border:2px solid #e5b94e;border-radius:10px;text-align:center;"><button id="checkDigit3" onclick="checkDigit3()">UNLOCK DIGIT</button><p id="feedback3" role="status"></p></div>
 <h2>🔐 Your Secret Code</h2><div style="font-size:32px;letter-spacing:12px;background:#fff4d6;border:2px solid #e5b94e;border-radius:12px;padding:20px;margin:20px 0;"><span id="numberDigit1">?</span> <span id="numberDigit2">?</span> <span id="digit3">?</span> ?</div>
-<button onclick="showScreen('challenge2')">BACK</button><button id="nextChallenge3" hidden onclick="alert('Challenge 4 coming soon!')">NEXT CHALLENGE</button>
+<button onclick="showScreen('challenge2')">BACK</button><button id="nextChallenge3" hidden onclick="openCipher()">NEXT CHALLENGE</button>
 </div>
 <script>
 const initialNumbers=[21,9,27,2,23,14,20,5,17];let numberTiles=[...initialNumbers], selectedNumber=-1, patternSolved=false;
@@ -438,5 +439,27 @@ function resetNumberTiles(){
 }
 function checkPattern(){if(numberTiles.slice(0,6).join(',')==='2,5,9,14,20,27'){patternSolved=true;selectedNumber=-1;renderNumbers();document.getElementById('numberQuestion').hidden=false;document.getElementById('checkPattern').disabled=true;}else document.getElementById('numberStatus').textContent='Not quite! Check how the differences change and try again.';}
 function checkDigit3(){if(!patternSolved)return;const a=document.getElementById('answer3'),f=document.getElementById('feedback3');if(a.value.trim()!==''&&Number(a.value)===1){f.textContent='🎉 27 − 14 = 13. The tens digit is 1!';f.style.color='green';document.getElementById('digit3').textContent='1';document.getElementById('nextChallenge3').hidden=false;a.disabled=true;document.getElementById('checkDigit3').disabled=true;}else{f.textContent='Try subtracting 14 from 27, then look at the tens place.';f.style.color='red';}}
+</script>
+<div id="challenge4" class="screen">
+<h3>CHALLENGE 4 OF 6</h3><h1>🔐 The Librarian's Secret Cipher</h1>
+<img src="secret%20message.jpg" alt="Secret message illustration" style="width:100%;max-width:320px;border-radius:15px;">
+<p>A coded note has been discovered inside an old library book. Restore the decoder wheel to its secret setting, then translate the note.</p>
+<div class="parchment"><h2>📜 The hidden clue</h2><button id="revealCipher" onclick="document.getElementById('cipherClue').hidden=false;this.hidden=true">EXAMINE THE PARCHMENT</button><p id="cipherClue" hidden><em>I am the only even prime number. Add one to me. Move the inner alphabet clockwise by that many spaces from its starting position. Read the coded letters on the outer ring and their matching letters on the inner ring.</em></p></div>
+<svg id="cipherWheel" viewBox="0 0 340 330" role="img" aria-label="Rotating alphabet decoder wheel"><rect width="340" height="330" rx="18" fill="#f7e5b8"/><circle cx="170" cy="160" r="144" fill="#654129" stroke="#b88638" stroke-width="5"/><circle cx="170" cy="160" r="133" fill="#e6c185" stroke="#f8e5b2" stroke-width="2"/><g id="cipherOuter"></g><g id="cipherInner"><circle cx="170" cy="160" r="98" fill="#235d72" stroke="#b38b43" stroke-width="4"/><g id="cipherLetters"></g><circle cx="170" cy="160" r="66" fill="#173f53" stroke="#e5bc68" stroke-width="2"/><path d="M170 106 L180 144 L217 160 L180 173 L170 213 L160 173 L123 160 L160 144 Z" fill="#e5bc68"/><circle cx="170" cy="160" r="27" fill="#eac77f" stroke="#79502b" stroke-width="3"/><text x="170" y="169" text-anchor="middle" font-size="27" fill="#654129">✦</text></g><path d="M157 8 H183 L170 30 Z" fill="#a93b38" stroke="#e5bc68" stroke-width="2"/><text x="170" y="320" text-anchor="middle" font-size="11" letter-spacing="3" fill="#654129">THE SECRET DECODER</text></svg>
+<button id="cipherLeft" onclick="turnCipher(-1)">↶ LEFT</button><button id="cipherRight" onclick="turnCipher(1)">RIGHT ↷</button><p id="cipherSetting" aria-live="polite"></p>
+<div class="parchment"><h2>The encrypted message</h2><p id="cipherMessage">IROORZ WKH EOXH GRRU</p><label for="cipherAnswer">Enter the decoded message:</label><input id="cipherAnswer" type="text" autocomplete="off" spellcheck="false" placeholder="Type your translation"><button id="checkCipherButton" onclick="checkCipher()">CHECK MESSAGE</button><p id="cipherFeedback" role="status"></p></div>
+<button onclick="resetCipher()">RESET DECODER</button><button onclick="document.getElementById('cipherHint1').hidden=false;document.getElementById('cipherHintButton2').disabled=false">💡 HINT 1</button><button id="cipherHintButton2" disabled onclick="document.getElementById('cipherHint2').hidden=false">💡 HINT 2</button>
+<p id="cipherHint1" class="hint" hidden>The only even prime number is 2. Add 1 to find the number of clockwise steps.</p><p id="cipherHint2" class="hint" hidden>Turn right three times from zero. Outer I matches inner F. Decode the remaining letters the same way.</p>
+<h2>🔐 Your Secret Code</h2><div style="font-size:32px;letter-spacing:12px;background:#fff4d6;border:2px solid #e5b94e;border-radius:12px;padding:20px;margin:20px 0;"><span id="cipherDigit1">?</span> <span id="cipherDigit2">?</span> <span id="cipherDigit3">?</span> ?</div><p id="cipherEvidence" hidden>🗝️ Evidence collected: the blue door. Keep this clue for the final investigation!</p>
+<button onclick="showScreen('challenge3')">BACK</button><button id="nextChallenge4" hidden onclick="alert('Challenge 5 coming soon!')">NEXT CHALLENGE</button></div>
+<script>
+const cipherAlphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';let cipherShift=0,cipherSolved=false;
+const ce=id=>document.getElementById(id);
+function buildCipher(){for(const [id,y,color,r1,r2] of [['cipherOuter',49,'#50331d',27,61],['cipherLetters',83,'#fff0cc',63,91]]){ce(id).innerHTML=Array.from(cipherAlphabet,(letter,i)=>`<g transform="rotate(${i*360/26} 170 160)"><path d="M170 ${r1} V${r2}" stroke="${color}" opacity=".4" transform="rotate(${180/26} 170 160)"/><text x="170" y="${y}" font-size="${id==='cipherOuter'?15:13}" font-weight="bold" text-anchor="middle" fill="${color}">${letter}</text></g>`).join('');}renderCipher();}
+function renderCipher(){ce('cipherInner').setAttribute('transform',`rotate(${cipherShift*360/26} 170 160)`);ce('cipherSetting').textContent='Clockwise setting: '+((cipherShift%26+26)%26)+' / 25';}
+function turnCipher(n){if(!cipherSolved){cipherShift+=n;renderCipher();}}
+function openCipher(){for(let i=1;i<=3;i++)ce('cipherDigit'+i).textContent=ce('digit'+i).textContent;buildCipher();showScreen('challenge4');}
+function checkCipher(){if(cipherSolved)return;const answer=ce('cipherAnswer').value.toUpperCase().replace(/[^A-Z]/g,'');if((cipherShift%26+26)%26!==3){ce('cipherFeedback').textContent='Check the hidden clue and adjust the wheel first.';ce('cipherFeedback').style.color='red';return;}if(answer!=='FOLLOWTHEBLUEDOOR'){ce('cipherFeedback').textContent='Not quite! Match each outer letter to its inner letter.';ce('cipherFeedback').style.color='red';return;}cipherSolved=true;ce('cipherFeedback').textContent='🎉 Brilliant codebreaking! You uncovered the secret message!';ce('cipherFeedback').style.color='green';for(const id of ['cipherAnswer','checkCipherButton','cipherLeft','cipherRight'])ce(id).disabled=true;ce('cipherEvidence').hidden=false;ce('nextChallenge4').hidden=false;}
+function resetCipher(){cipherShift=0;cipherSolved=false;ce('cipherAnswer').value='';ce('cipherFeedback').textContent='';for(const id of ['cipherAnswer','checkCipherButton','cipherLeft','cipherRight'])ce(id).disabled=false;for(const id of ['cipherClue','cipherHint1','cipherHint2','cipherEvidence','nextChallenge4'])ce(id).hidden=true;ce('revealCipher').hidden=false;ce('cipherHintButton2').disabled=true;renderCipher();}
 </script>
 </body></html>
