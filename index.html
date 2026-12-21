@@ -83,6 +83,26 @@ button {
 @media(max-width:500px){#audioBar{margin:0 8px 10px;gap:6px;}#audioBar button{font-size:13px;padding:7px 9px;}}
 @media print{#audioBar{display:none!important;}}
 </style>
+<style>
+/* Flat, readable suspect and evidence preview; no perspective transforms. */
+#challenge5 .susCard,#challenge5 .susCard img,#challenge5 .eNote{transform:none;perspective:none}
+#ePreview{box-sizing:border-box;width:min(700px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;margin:auto;overflow:auto;border:3px solid #b98943;border-radius:18px;background:#fff7e6;color:#17365d;box-shadow:0 10px 38px #2d1d1470;transform:none;perspective:none;text-align:left}
+#ePreview:not([open]){display:none}
+#ePreview::backdrop{background:#13213bc2}
+#ePreview .previewHead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff7e6;border-bottom:2px solid #e1bf83;padding:10px 16px}
+#ePreviewTitle{font-size:clamp(20px,4.5vw,26px);margin:0}
+#ePreview .previewHead button{flex-shrink:0;margin:0;padding:10px 14px;font-size:15px;background:#65462f}
+#ePreview .previewBody{padding:16px}
+#ePreview .previewBody.hasCard{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,1.1fr);align-items:center;gap:18px}
+#ePreviewImage{display:block;width:100%;height:auto;max-width:400px;max-height:65vh;object-fit:contain;margin:0 auto;transform:none;perspective:none;border-radius:8px}
+#ePreview .previewWords p{font-size:clamp(17px,3vw,20px);line-height:1.5;margin:0 0 16px}
+#ePreview .previewKey{padding:12px;border:1px solid #d9b369;border-radius:10px;background:#ffecc4}
+#ePreview .previewFoot{position:sticky;bottom:0;z-index:2;padding:10px 16px;background:#fff7e6;border-top:2px solid #e1bf83;text-align:center}
+#ePreview .previewFoot button{padding:12px 18px;margin:0;width:100%;max-width:350px;font-size:17px}
+#ePreview button:focus-visible,#challenge5 .susCard:focus-visible{outline:3px solid #2476bd;outline-offset:3px}
+@media(max-width:520px){#ePreview .previewBody.hasCard{grid-template-columns:1fr;gap:12px}#ePreviewImage{max-width:285px;max-height:none}#ePreview .previewBody{padding:12px}}
+@media print{#ePreview{display:none!important}}
+</style>
 </head>
 
 <body>
@@ -112,8 +132,8 @@ button {
     <h1>Welcome, Junior Detectives!</h1>
 
    <img src="Junior%20Detective_%20Library%20Mystery.png" alt="Junior Detective" style="float:right;
-width:45%;
-max-width:350px;
+width:calc(45% - 24px);
+max-width:326px;
 height:auto;
 margin-left:20px;
 margin-bottom:15px;
@@ -483,13 +503,21 @@ function resetCipher(){cipherShift=0;cipherSolved=false;ce('cipherAnswer').value
 <style>
 #challenge5 [hidden]{display:none!important} #challenge5 button:disabled{opacity:.55} .eBoard{background:repeating-linear-gradient(45deg,#bb8d59 0 3px,#c69a65 3px 7px);border:8px solid #70492c;border-radius:14px;padding:12px} .eCards,.eClues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} #challenge5 .susCard{background:#fff2d4;color:#17365d;padding:8px;margin:0;border:3px solid #d6ae62;min-width:0} .susCard img{width:100%;max-height:250px;object-fit:contain;display:block} .susCard.selected{outline:4px solid #2476bd} .pin{color:#b33131;display:block} .eNote{background:#fff5d6;padding:10px;border-radius:5px;color:#593d27} .eNote p{font-size:16px} .eNote button{padding:10px;font-size:16px;margin:0} .eTable{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px} .eTable th{font-size:14px;overflow-wrap:anywhere} #challenge5 .eSlot{width:100%;margin:0;padding:8px 2px;min-height:58px;font-size:14px;background:#fff4d6;color:#17365d;border:2px dashed #80502d;overflow-wrap:anywhere} #challenge5 select{max-width:100%;font-size:17px;padding:10px;margin:8px 0} @media(max-width:480px){#challenge5{padding:10px}.eBoard{padding:4px;border-width:4px}.eTable th{font-size:11px} #challenge5 .eSlot{font-size:11px}}
 </style>
-<div id="challenge5" class="screen"><h3>CHALLENGE 5 OF 6</h3><h1>🕵️ The Detective Evidence Board</h1><p>The blue door clue points to the repair room. The book was moved there at 3:15. Reconstruct the timeline to discover who moved it.</p><div class="eNote"><h3>Detective training</h3><p>1. Open all four evidence notes. 2. Select a suspect card, then select a location in the correct time column (or drag the card there). Each suspect must appear once in each column. 3. Check your timeline. 4. Identify the person and the evidence that proves your conclusion.</p></div>
-<div class="eBoard"><h2>📌 Suspect files</h2><div id="eCards" class="eCards"></div><h2>Collected evidence</h2><div id="eClues" class="eClues"></div><h2>Reconstruct the timeline</h2><table class="eTable"><thead><tr><th>Location</th><th>3:00</th><th>3:15</th></tr></thead><tbody id="eRows"></tbody></table><p id="eStatus" role="status">Open the evidence notes to begin.</p></div><button id="eCheck" onclick="checkTimeline()">CHECK TIMELINE</button><div id="eFinal" hidden><h2>Who moved the book?</h2><select id="eWho" aria-label="Suspect"><option value="">Choose a suspect</option><option>Ms. Maple</option><option>Theo</option><option>Ava</option><option>Mr. Reed</option></select><h3>Which evidence proves it?</h3><select id="eProof" aria-label="Evidence"><option value="">Choose evidence</option><option value="key">A suspect carried a blue key.</option><option value="time">The repair room was occupied by this suspect at 3:15.</option><option value="books">A suspect was carrying books earlier.</option></select><button id="eSubmit" onclick="checkEvidence()">SUBMIT CONCLUSION</button><p id="eFeedback" role="status"></p></div><button onclick="ce('eHint1').hidden=false;ce('eHintB').disabled=false">💡 HINT 1</button><button id="eHintB" disabled onclick="ce('eHint2').hidden=false">💡 HINT 2</button><p id="eHint1" class="eNote" hidden>Start with the person who stayed in the same place at both times.</p><p id="eHint2" class="eNote" hidden>At 3:15 Ava took Ms. Maple's earlier location. Theo moved from storage to the repair room.</p><button onclick="resetEvidence()">RESET PUZZLE</button><h2>🔐 Your Secret Code</h2><p id="eCode" style="letter-spacing:12px;font-size:30px"></p><button onclick="showScreen('challenge4')">BACK</button><button id="eNext" hidden onclick="openJigsaw()">NEXT CHALLENGE</button></div>
+<div id="challenge5" class="screen"><h3>CHALLENGE 5 OF 6</h3><h1>🕵️ The Detective Evidence Board</h1><p>The blue door clue points to the repair room. The book was moved there at 3:15. Reconstruct the timeline to discover who moved it.</p><div class="eNote"><h3>Detective training</h3><p>1. Open all four evidence notes. 2. Click a suspect card to read it, choose USE THIS SUSPECT, then select a location in the correct time column (or drag the card there). Each suspect must appear once in each column. 3. Check your timeline. 4. Identify the person and the evidence that proves your conclusion.</p></div>
+<div class="eBoard"><h2>📌 Suspect files</h2><div id="eCards" class="eCards"></div><h2>Collected evidence</h2><div id="eClues" class="eClues"></div><h2>Reconstruct the timeline</h2><table class="eTable"><thead><tr><th>Location</th><th>3:00</th><th>3:15</th></tr></thead><tbody id="eRows"></tbody></table><p id="eStatus" role="status">Open the evidence notes to begin.</p></div><dialog id="ePreview" aria-labelledby="ePreviewTitle">
+ <header class="previewHead"><h2 id="ePreviewTitle">Suspect file</h2><button type="button" onclick="closeEvidencePreview()" aria-label="Close card preview" autofocus>✕ Close</button></header>
+ <div id="ePreviewBody" class="previewBody">
+  <img id="ePreviewImage" alt="" hidden>
+  <div class="previewWords"><p id="ePreviewText"></p><p id="ePreviewKey" class="previewKey" hidden><strong>Key detail:</strong> <span id="ePreviewKeyText"></span></p></div>
+ </div>
+ <footer class="previewFoot"><button type="button" id="ePreviewUse" onclick="usePreviewSuspect()" hidden>USE THIS SUSPECT</button><button type="button" id="ePreviewReturn" onclick="closeEvidencePreview()">RETURN TO EVIDENCE BOARD</button></footer>
+</dialog>
+<button id="eCheck" onclick="checkTimeline()">CHECK TIMELINE</button><div id="eFinal" hidden><h2>Who moved the book?</h2><select id="eWho" aria-label="Suspect"><option value="">Choose a suspect</option><option>Ms. Maple</option><option>Theo</option><option>Ava</option><option>Mr. Reed</option></select><h3>Which evidence proves it?</h3><select id="eProof" aria-label="Evidence"><option value="">Choose evidence</option><option value="key">A suspect carried a blue key.</option><option value="time">The repair room was occupied by this suspect at 3:15.</option><option value="books">A suspect was carrying books earlier.</option></select><button id="eSubmit" onclick="checkEvidence()">SUBMIT CONCLUSION</button><p id="eFeedback" role="status"></p></div><button onclick="ce('eHint1').hidden=false;ce('eHintB').disabled=false">💡 HINT 1</button><button id="eHintB" disabled onclick="ce('eHint2').hidden=false">💡 HINT 2</button><p id="eHint1" class="eNote" hidden>Start with the person who stayed in the same place at both times.</p><p id="eHint2" class="eNote" hidden>At 3:15 Ava took Ms. Maple's earlier location. Theo moved from storage to the repair room.</p><button onclick="resetEvidence()">RESET PUZZLE</button><h2>🔐 Your Secret Code</h2><p id="eCode" style="letter-spacing:12px;font-size:30px"></p><button onclick="showScreen('challenge4')">BACK</button><button id="eNext" hidden onclick="openJigsaw()">NEXT CHALLENGE</button></div>
 <script>
 const eNames=['Ms. Maple','Theo','Ava','Mr. Reed'],eImages=['ms-maple.png','theo.png','ava.png','mr-reed.png'],ePlaces=['Front desk','Office','Storage room','Repair room','Reading corner','Garden'],eAnswers=[[0,-1,1,-1,2,3],[2,0,-1,1,-1,3]],eNotes=[['Witness statement','At 3:00 Ava was reading in the reading corner. At 3:15 she was where Ms. Maple had been at 3:00.'],['Activity log','Ms. Maple started at the front desk and went to the office. The gardener remained outside in the garden at both times.'],['Delivery slip','The library assistant collected supplies in the storage room at 3:00 and took them to the repair room fifteen minutes later.'],['Cabinet record','The missing book was moved to the repair room at 3:15. Only one suspect was in that room at that time.']];
 let eGrid=[Array(6).fill(-1),Array(6).fill(-1)],eSelected=-1,eOpened=new Set(),eLocked=false,eSolved=false;
 function openEvidence(){ce('eCode').textContent=[1,2,3].map(i=>ce('digit'+i).textContent).join(' ')+' ?';renderEvidence();showScreen('challenge5');}
-function renderEvidence(){ce('eCards').innerHTML=eNames.map((n,i)=>`<button type="button" class="susCard ${eSelected===i?'selected':''}" aria-pressed="${eSelected===i}" draggable="${!eLocked}" ${eLocked?'disabled':''} onclick="selectEvidence(${i})" ondragstart="event.dataTransfer.setData('text/plain','suspect:${i}')"><span class="pin">●</span><img src="${eImages[i]}" alt="${n}"><strong>${n}</strong></button>`).join('');ce('eClues').innerHTML=eNotes.map((n,i)=>`<div class="eNote"><button onclick="revealEvidence(${i})">${eOpened.has(i)?'✓':'🔎'} ${n[0]}</button>${eOpened.has(i)?'<p>'+n[1]+'</p>':''}</div>`).join('');ce('eRows').innerHTML=ePlaces.map((p,r)=>`<tr><th scope="row">${p}</th>${[0,1].map(t=>`<td><button class="eSlot" ${eLocked?'disabled':''} aria-label="${p} at ${t?'3:15':'3:00'}: ${eNames[eGrid[t][r]]||'empty'}" onclick="placeEvidence(${t},${r},eSelected)" ondragover="event.preventDefault()" ondrop="dropEvidence(event,${t},${r})">${eNames[eGrid[t][r]]||'—'}</button></td>`).join('')}</tr>`).join('');}
+function renderEvidence(){ce('eCards').innerHTML=eNames.map((n,i)=>`<button type="button" class="susCard ${eSelected===i?'selected':''}" id="eSuspect${i}" aria-pressed="${eSelected===i}" aria-haspopup="dialog" aria-label="Read ${n}'s suspect card" draggable="${!eLocked}" onclick="openEvidencePreview('suspect',${i})" ondragstart="event.dataTransfer.setData('text/plain','suspect:${i}')"><span class="pin">●</span><img src="${eImages[i]}" alt="${n}"><strong>${n}</strong></button>`).join('');ce('eClues').innerHTML=eNotes.map((n,i)=>`<div class="eNote"><button type="button" id="eNoteButton${i}" aria-haspopup="dialog" onclick="openEvidencePreview('note',${i})">${eOpened.has(i)?'✓':'🔎'} ${n[0]}</button>${eOpened.has(i)?'<p>'+n[1]+'</p>':''}</div>`).join('');ce('eRows').innerHTML=ePlaces.map((p,r)=>`<tr><th scope="row">${p}</th>${[0,1].map(t=>`<td><button class="eSlot" ${eLocked?'disabled':''} aria-label="${p} at ${t?'3:15':'3:00'}: ${eNames[eGrid[t][r]]||'empty'}" onclick="placeEvidence(${t},${r},eSelected)" ondragover="event.preventDefault()" ondrop="dropEvidence(event,${t},${r})">${eNames[eGrid[t][r]]||'—'}</button></td>`).join('')}</tr>`).join('');}
 function selectEvidence(i){if(eLocked)return;eSelected=eSelected===i?-1:i;renderEvidence();ce('eStatus').textContent=eSelected<0?'Select a suspect.':'Choose a location and time for '+eNames[i]+'.';}
 function revealEvidence(i){eOpened.add(i);renderEvidence();}
 function placeEvidence(t,r,i){if(eLocked||i<0||i>3)return;const old=eGrid[t].indexOf(i);if(old>=0)eGrid[t][old]=-1;eGrid[t][r]=i;eSelected=-1;renderEvidence();ce('eStatus').textContent='Evidence placed. Select another suspect.';}
@@ -497,6 +525,51 @@ function dropEvidence(e,t,r){e.preventDefault();const m=/^suspect:([0-3])$/.exec
 function checkTimeline(){if(eOpened.size!==4){ce('eStatus').textContent='Read all four evidence notes first.';return;}if(!eGrid.every((col,t)=>col.every((v,r)=>v===eAnswers[t][r]))){ce('eStatus').textContent='Not quite. Check both times and every witness statement. Empty locations should stay empty.';return;}eLocked=true;ce('eCheck').disabled=true;ce('eFinal').hidden=false;ce('eStatus').textContent='🎉 Timeline verified! Now prove your conclusion.';renderEvidence();}
 function checkEvidence(){if(!eLocked||eSolved)return;if(ce('eWho').value!=='Theo'||ce('eProof').value!=='time'){ce('eFeedback').textContent='Review who was in the repair room at the exact time the book was moved.';return;}eSolved=true;ce('eFeedback').textContent='🎉 Excellent deduction! Theo moved the book. But why? Find the hidden evidence next.';ce('eNext').hidden=false;for(const id of ['eWho','eProof','eSubmit'])ce(id).disabled=true;}
 function resetEvidence(){eGrid=[Array(6).fill(-1),Array(6).fill(-1)];eSelected=-1;eOpened.clear();eLocked=false;eSolved=false;for(const id of ['eFinal','eNext','eHint1','eHint2'])ce(id).hidden=true;for(const id of ['eWho','eProof','eSubmit','eCheck'])ce(id).disabled=false;ce('eHintB').disabled=true;ce('eWho').value='';ce('eProof').value='';ce('eFeedback').textContent='';ce('eStatus').textContent='Open the evidence notes to begin.';renderEvidence();}
+/* Transcribed from the original four illustrated suspect cards, for easier reading. */
+const eProfiles=[
+ ['The head librarian. She was organizing the library’s special collection. She has access to every room.','Always near the front desk.'],
+ ['The library assistant. He was seen carrying a stack of books shortly before closing.','Was in the repair room.'],
+ ['A regular visitor who loves mysteries. She was reading near the display cabinet.','Knows the library well.'],
+ ['The school groundskeeper. He entered the library to return a lost key.','Carrying a blue key.']
+];
+let ePreviewIndex=-1,ePreviewFocus='';
+function openEvidencePreview(kind,i){
+ if(!Number.isInteger(i)||i<0||i>3)return;
+ const dialog=ce('ePreview'),isCard=kind==='suspect';
+ ePreviewIndex=isCard?i:-1;ePreviewFocus=(isCard?'eSuspect':'eNoteButton')+i;
+ if(!isCard)revealEvidence(i);
+ ce('ePreviewTitle').textContent=isCard?eNames[i]:eNotes[i][0];
+ ce('ePreviewBody').className='previewBody'+(isCard?' hasCard':'');
+ ce('ePreviewImage').hidden=!isCard;
+ if(isCard){ce('ePreviewImage').src=eImages[i];ce('ePreviewImage').alt=eNames[i]+' illustrated suspect card';}
+ else{ce('ePreviewImage').removeAttribute('src');ce('ePreviewImage').alt='';}
+ ce('ePreviewText').textContent=isCard?eProfiles[i][0]:eNotes[i][1];
+ ce('ePreviewKey').hidden=!isCard;
+ ce('ePreviewKeyText').textContent=isCard?eProfiles[i][1]:'';
+ ce('ePreviewUse').hidden=!isCard||eLocked;
+ ce('ePreviewReturn').hidden=isCard&&!eLocked;
+ if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}
+ dialog.scrollTop=0;
+}
+function returnEvidenceFocus(){
+ const target=ce(ePreviewFocus);
+ if(target&&typeof target.focus==='function')target.focus({preventScroll:true});
+ ePreviewIndex=-1;
+}
+function closeEvidencePreview(){
+ const dialog=ce('ePreview');
+ if(typeof dialog.close==='function'&&dialog.open)dialog.close();
+ else{dialog.removeAttribute('open');returnEvidenceFocus();}
+}
+function usePreviewSuspect(){
+ if(ePreviewIndex<0||eLocked){closeEvidencePreview();return;}
+ const i=ePreviewIndex;
+ // Keep the same selected-card/tap-to-place and draggable timeline behavior.
+ if(eSelected!==i)selectEvidence(i);
+ else ce('eStatus').textContent='Choose a location and time for '+eNames[i]+'.';
+ closeEvidencePreview();
+}
+ce('ePreview').addEventListener('close',returnEvidenceFocus);
 </script>
 <style>
 #jigsaw [hidden]{display:none!important} #jigsaw .jLayout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start} #jBoard{width:100%;background:#26394b;border:4px solid #c59a50;border-radius:8px;box-sizing:border-box;display:block} #jTray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#f2dfb6;padding:5px;border-radius:8px} #jTray button{margin:0;padding:0;background:transparent;border:2px solid transparent;border-radius:6px;min-width:0;aspect-ratio:1} #jTray button[aria-pressed=true]{border-color:#2476bd;background:#fff7db} #jTray svg{width:100%;height:100%;display:block} #jigsaw .jNote{background:#fff0c9;border:2px solid #c59a50;padding:12px;border-radius:10px} #jBoard .jTarget:focus{stroke:#fff;stroke-width:3;outline:none} @media(max-width:600px){#jigsaw .jLayout{grid-template-columns:1fr} #jTray{grid-template-columns:repeat(4,minmax(0,1fr))}}
